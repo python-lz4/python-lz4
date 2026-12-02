@@ -68,15 +68,16 @@ jobs:
         if: ${{ endsWith(matrix.cibw_build, 't-*') }}
         shell: bash -l {0}
         run: |
-          echo "CIBW_BEFORE_TEST=pip install pytest pytest-run-parallel" >> "$GITHUB_ENV"
+          echo "CIBW_TEST_REQUIRES=pytest psutil pytest-run-parallel" >> "$GITHUB_ENV"
           echo "CIBW_ENVIRONMENT=PYLZ4_USE_SYSTEM_LZ4=False PYTEST_ADDOPTS=--parallel-threads=4" >> "$GITHUB_ENV"
-          echo "CIBW_TEST_COMMAND=tox -x testenv.deps+=pytest-run-parallel -x testenv.pass_env+=PYTEST_ADDOPTS -c {project}" >> "$GITHUB_ENV"
+          echo "CIBW_TEST_COMMAND=pytest -c {project}/tox.ini {project}/tests/block {project}/tests/frame" >> "$GITHUB_ENV"
       - name: Setup environment
         if: ${{ !endsWith(matrix.cibw_build, 't-*') }}
         shell: bash -l {0}
         run: |
+          echo "CIBW_TEST_REQUIRES=pytest psutil" >> "$GITHUB_ENV"
           echo "CIBW_ENVIRONMENT=PYLZ4_USE_SYSTEM_LZ4=False" >> "$GITHUB_ENV"
-          echo "CIBW_TEST_COMMAND=tox -c {project}" >> "$GITHUB_ENV"
+          echo "CIBW_TEST_COMMAND=pytest -c {project}/tox.ini {project}/tests/block {project}/tests/frame" >> "$GITHUB_ENV"
       - name: Build wheels
         uses: pypa/cibuildwheel@v3.3.0
         env:
@@ -87,7 +88,6 @@ jobs:
           CIBW_ENABLE: cpython-freethreading
           CIBW_BUILD: ${{ matrix.cibw_build }}
           CIBW_TEST_SKIP: "*-macosx_arm64 *-macosx_universal2:arm64 *-*linux_{ppc64le,s390x} *-win_arm64"
-          CIBW_BEFORE_BUILD: "python -m pip install -U pip && python -m pip install tox"
       - name: Save wheels
         uses: actions/upload-artifact@v5
         with:
@@ -118,15 +118,15 @@ jobs:
       - name: Setup environment
         shell: bash -l {0}
         run: |
+          echo "CIBW_TEST_REQUIRES=pytest psutil" >> "$GITHUB_ENV"
           echo "CIBW_ENVIRONMENT=PYLZ4_USE_SYSTEM_LZ4=False" >> "$GITHUB_ENV"
-          echo "CIBW_TEST_COMMAND=tox -c {project}" >> "$GITHUB_ENV"
+          echo "CIBW_TEST_COMMAND=pytest -c {project}/tox.ini {project}/tests/block {project}/tests/frame" >> "$GITHUB_ENV"
       - name: Build wheels
         uses: pypa/cibuildwheel@v3.3.0
         env:
           CIBW_ARCHS_LINUX: "aarch64"
           CIBW_BUILD: ${{ matrix.cibw_build }}
           CIBW_ENABLE: cpython-freethreading
-          CIBW_BEFORE_BUILD: "python -m pip install -U pip && python -m pip install tox"
       - name: Save wheels
         uses: actions/upload-artifact@v5
         with:
