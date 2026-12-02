@@ -94,29 +94,42 @@ static inline int
 lz4_compress_generic (int comp, char* source, char* dest, int source_size, int dest_size,
                       char* dict, int dict_size, int acceleration, int compression)
 {
+  int result;
   if (comp != HIGH_COMPRESSION)
     {
-      LZ4_stream_t lz4_state;
-      LZ4_resetStream (&lz4_state);
+      LZ4_stream_t *lz4_state = LZ4_createStream ();
+      if (lz4_state == NULL)
+        {
+          return -1;
+        }
+      LZ4_resetStream (lz4_state);
       if (dict)
         {
-          LZ4_loadDict (&lz4_state, dict, dict_size);
+          LZ4_loadDict (lz4_state, dict, dict_size);
         }
       if (comp != FAST)
         {
           acceleration = 1;
         }
-      return LZ4_compress_fast_continue (&lz4_state, source, dest, source_size, dest_size, acceleration);
+      result = LZ4_compress_fast_continue (lz4_state, source, dest, source_size, dest_size, acceleration);
+      LZ4_freeStream (lz4_state);
+      return result;
     }
   else
     {
-      LZ4_streamHC_t lz4_state;
-      LZ4_resetStreamHC (&lz4_state, compression);
+      LZ4_streamHC_t *lz4_state = LZ4_createStreamHC ();
+      if (lz4_state == NULL)
+        {
+          return -1;
+        }
+      LZ4_resetStreamHC (lz4_state, compression);
       if (dict)
         {
-          LZ4_loadDictHC (&lz4_state, dict, dict_size);
+          LZ4_loadDictHC (lz4_state, dict, dict_size);
         }
-      return LZ4_compress_HC_continue (&lz4_state, source, dest, source_size, dest_size);
+      result = LZ4_compress_HC_continue (lz4_state, source, dest, source_size, dest_size);
+      LZ4_freeStreamHC (lz4_state);
+      return result;
     }
 }
 
