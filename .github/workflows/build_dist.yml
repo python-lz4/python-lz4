@@ -23,7 +23,7 @@ jobs:
         with:
           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work
       - name: Install Python 3.x
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.x
       - name: Build sdist
@@ -55,7 +55,7 @@ jobs:
         with:
           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work
       - name: Install Python 3.x
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.x
       - name: Set up QEMU # Needed to build aarch64 wheels
@@ -114,7 +114,7 @@ jobs:
         with:
           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work
       - name: Install Python 3.x
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.x
       - name: Setup environment
