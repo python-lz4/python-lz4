@@ -112,4 +112,5 @@ def test_2(data, mode, store_size, dictionary):
                  d_kwargs=d_kwargs, dictionary=dictionary)
     data_out = pool.map(rt, data_in)
     pool.close()
+    pool.join()
     assert data_in == data_out
